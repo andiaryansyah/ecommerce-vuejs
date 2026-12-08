@@ -1,30 +1,48 @@
 <template>
-  <div class="mt-2 bg-gray-50 h-screen">
-    <div class="p-8">
-      <header class="flex justify-between md:items-center mb-8">
-        <h2 class="md:text-3xl text-2xl font-bold text-heading">Products</h2>
-        <div class="flex flex-col md:flex-row items-end md:gap-4">
-          <!-- CATEGORIES -->
-          <div class="flex flex-row items-center gap-2 mb-2 md:mb-0">
-            <h2 class="text-sm md:text-lg font-semibold">Categories :</h2>
+  <div class="bg-white min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <header
+        class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8 md:mb-10"
+      >
+        <div>
+          <h2 class="text-2xl md:text-3xl font-bold tracking-tight">
+            Products
+            <span class="text-sm font-normal text-gray-400"
+              >({{ pagination.total }} produk)</span
+            >
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">Koleksi lengkap HavenKicks</p>
+        </div>
+
+        <!-- Filter: Categories + Sub -->
+        <div
+          class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-3 md:gap-4"
+        >
+          <label class="flex items-center gap-2 min-w-0">
+            <span class="hidden sm:inline text-[13px] text-gray-500 shrink-0"
+              >Category</span
+            >
             <select
               v-model="selectedCategory"
-              class="px-1 py-1 md:px-5 md:py-2 text-sm md:text-lg font-semibold rounded-lg border border-secondary focus:border-secondary transition"
+              @change="onFilterChange"
+              class="flex-1 sm:flex-none min-w-0 px-3 py-2.5 text-[14px] font-medium rounded-full border border-gray-300 bg-white outline-none focus:border-black cursor-pointer truncate"
             >
-              <option value="">-- All --</option>
+              <option value="">All Categories</option>
               <option value="sport">Sport</option>
               <option value="casual">Casual</option>
             </select>
-          </div>
+          </label>
 
-          <!-- SUB CATEGORIES -->
-          <div class="flex flex-row items-center gap-2">
-            <h2 class="text-sm md:text-lg font-semibold">Sub Categories :</h2>
+          <label class="flex items-center gap-2 min-w-0">
+            <span class="hidden sm:inline text-[13px] text-gray-500 shrink-0"
+              >Sub</span
+            >
             <select
               v-model="selectedSubCategory"
-              class="px-1 py-1 md:px-5 md:py-2 text-sm md:text-lg font-semibold rounded-lg border border-secondary active:border-secondary transition"
+              @change="onFilterChange"
+              class="flex-1 sm:flex-none min-w-0 px-3 py-2.5 text-[14px] font-medium rounded-full border border-gray-300 bg-white outline-none focus:border-black cursor-pointer truncate"
             >
-              <option value="">-- All --</option>
+              <option value="">All Sub</option>
               <option value="lifestyle">Lifestyle</option>
               <option value="running">Running</option>
               <option value="classic">Classic</option>
@@ -32,259 +50,221 @@
               <option value="outdoor">Outdoor</option>
               <option value="streetwear">Streetwear</option>
             </select>
-          </div>
+          </label>
         </div>
       </header>
-      <div v-if="!visibleProducts.length">
-        <NoData />
-      </div>
-      <div v-if="visibleProducts.length" class="relative overflow-hidden">
-        <ul
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+
+      <!-- SKELETON -->
+      <div
+        v-if="loading"
+        class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5"
+      >
+        <div
+          v-for="i in 6"
+          :key="'skeleton-' + i"
+          class="animate-pulse"
+          aria-hidden="true"
         >
-          <li
-            v-for="product in visibleProducts"
-            :key="product.id"
-            class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 hover:scale-105"
-          >
-            <div>
-              <figure class="relative">
-                <router-link :to="`/products/${product.slug}`">
-                  <img
-                    :src="product.image[0]"
-                    :alt="product.name"
-                    class="w-full h-64 object-cover"
-                  />
-                </router-link>
-                <figcaption
-                  v-if="product.discount > 0"
-                  class="absolute top-3 right-3 bg-danger text-white text-xs font-bold px-2 py-1 rounded-full"
-                >
-                  -{{ product.discount }}%
-                </figcaption>
-
-                <button
-                  class="absolute top-3 left-3 p-2 bg-white rounded-full shadow-md hover:bg-secondary text-primary"
-                  aria-label="Add to wishlist"
-                >
-                  <Icon icon="line-md:heart" width="18" height="18" />
-                </button>
-              </figure>
-
-              <section class="p-4">
-                <div class="flex items-center mb-2">
-                  <Icon
-                    v-for="i in 5"
-                    :key="i"
-                    icon="line-md:star"
-                    width="16"
-                    height="16"
-                    :class="
-                      i <= Math.floor(product.rating)
-                        ? 'text-yellow-400'
-                        : 'text-gray-300'
-                    "
-                  />
-                  <span class="text-sm text-gray-500 ml-1"
-                    >({{ product.rating }})</span
-                  >
-                </div>
-                <h3 class="text-lg font-semibold text-heading mb-1">
-                  {{ product.name }}
-                </h3>
-                <footer class="flex items-center justify-between">
-                  <div>
-                    <span class="text-lg font-bold text-secondary"
-                      >${{
-                        (product.price * (1 - product.discount / 100)).toFixed(
-                          2,
-                        )
-                      }}</span
-                    >
-                    <span
-                      v-if="product.discount > 0"
-                      class="text-sm text-gray-500 line-through ml-2"
-                      >${{ product.price.toFixed(2) }}</span
-                    >
-                  </div>
-                  <button
-                    class="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors"
-                    aria-label="Add to cart"
-                  >
-                    <Icon
-                      icon="icon-park-solid:shopping"
-                      width="18"
-                      height="18"
-                    />
-                  </button>
-                </footer>
-              </section>
-            </div>
-          </li>
-        </ul>
-
-        <div class="flex item-center justify-center gap-4 md:gap-12 p-8 mb-4">
-          <button
-            @click="prevSlide"
-            class="p-2 rounded-full bg-white shadow-md hover:bg-secondary text-primary transition-colors"
-            aria-label="Previous slide"
-          >
-            <Icon icon="line-md:arrow-small-left" width="24" height="24" />
-          </button>
-          <nav
-            class="flex justify-center items-center space-x-2"
-            aria-label="Carousel pagination"
-          >
-            <button
-              v-for="slide in visiblePages"
-              :key="slide"
-              @click="slide !== '...' && (currentSlide = slide - 1)"
-              :class="[
-                'w-6 h-6 md:w-8 md:h-8 rounded-full text-center pb-0.5 pl-0.5 text-white text-semibold text-sm md:text-lg',
-                currentSlide === slide - 1 ? 'bg-secondary' : 'bg-gray-400',
-              ]"
-            >
-              {{ slide }}
-            </button>
-          </nav>
-
-          <button
-            @click="nextSlide"
-            class="p-2 rounded-full bg-white shadow-md hover:bg-secondary text-primary transition-colors"
-            aria-label="Next slide"
-          >
-            <Icon icon="line-md:arrow-small-right" width="24" height="24" />
-          </button>
+          <div class="aspect-4/5 bg-gray-200 rounded-xl"></div>
+          <div class="pt-3 space-y-2">
+            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+            <div class="h-3 bg-gray-200 rounded w-1/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-1/3 mt-1"></div>
+          </div>
         </div>
       </div>
+
+      <div v-else-if="!products.length"><NoData /></div>
+
+      <ul v-else class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+        <li v-for="product in products" :key="product.id">
+          <article @click="goToDetail(product)" class="group cursor-pointer">
+            <div
+              class="relative aspect-4/5 bg-[#f5f5f5] rounded-xl overflow-hidden"
+            >
+              <img
+                :src="getImage(product.image_url)"
+                :alt="product.name"
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                @error="$event.target.src = '/placeholder.png'"
+              />
+              <span
+                v-if="Number(product.discount_percent) > 0"
+                class="absolute top-3 left-3 bg-red-600 text-white text-[12px] font-bold px-2.5 py-1 rounded-full"
+              >
+                -{{ product.discount_percent }}%
+              </span>
+            </div>
+
+            <div class="pt-3 space-y-1">
+              <h3
+                class="font-semibold text-[15px] md:text-base text-black leading-tight line-clamp-1 group-hover:underline"
+              >
+                {{ product.name }}
+              </h3>
+
+              <p class="text-[13px] text-gray-500 capitalize line-clamp-1">
+                {{ categoryLabel(product) }}
+              </p>
+
+              <div
+                v-if="Number(product.rating) > 0"
+                class="flex items-center gap-1"
+              >
+                <span class="text-yellow-400 text-sm leading-none">★</span>
+                <span class="text-[13px] text-gray-600">{{
+                  Number(product.rating).toFixed(1)
+                }}</span>
+              </div>
+              <div v-else class="h-4.5"></div>
+
+              <p class="text-[15px] md:text-base font-bold text-black pt-0.5">
+                {{ formatPrice(product.price) }}
+                <span
+                  v-if="
+                    Number(product.discount_percent) > 0 &&
+                    product.original_price
+                  "
+                  class="text-[13px] font-normal text-gray-400 line-through ml-1.5"
+                >
+                  {{ formatPrice(product.original_price) }}
+                </span>
+              </p>
+            </div>
+          </article>
+        </li>
+      </ul>
+
+      <!-- PAGINATION -->
+      <div
+        v-if="pagination.last_page > 1"
+        class="flex items-center justify-center gap-3 mt-10"
+      >
+        <button
+          @click="goToPage(pagination.current_page - 1)"
+          :disabled="pagination.current_page === 1"
+          class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition disabled:opacity-30 cursor-pointer"
+        >
+          ←
+        </button>
+        <nav class="flex gap-2">
+          <button
+            v-for="p in visiblePages"
+            :key="p"
+            @click="typeof p === 'number' && goToPage(p)"
+            :class="[
+              'w-10 h-10 rounded-full text-sm font-medium transition cursor-pointer',
+              p === pagination.current_page
+                ? 'bg-black text-white'
+                : 'border border-gray-300 hover:border-black',
+            ]"
+          >
+            {{ p }}
+          </button>
+        </nav>
+        <button
+          @click="goToPage(pagination.current_page + 1)"
+          :disabled="pagination.current_page === pagination.last_page"
+          class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition disabled:opacity-30 cursor-pointer"
+        >
+          →
+        </button>
+      </div>
     </div>
-    <Footer />
   </div>
 </template>
+
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
-import { products } from "@/data/products.js";
+import { ref, computed, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import NoData from "@/components/shared/NoData.vue";
-import Footer from "@/components/landingpage/Footer.vue";
+import { getProducts } from "@/api/products.js";
+import { useImage } from "@/composables/useImage.js";
 
-const currentSlide = ref(0);
-const productsPerPage = ref(4);
-const selectedCategory = ref("");
-const selectedSubCategory = ref("");
+const route = useRoute();
+const router = useRouter();
+const products = ref([]);
+const loading = ref(true);
+const pagination = ref({ current_page: 1, last_page: 1, total: 0 });
+const selectedCategory = ref(route.query.category || "");
+const selectedSubCategory = ref(route.query.sub || "");
 
-// const fetchProducts = async () => {
-//   try {
-//     const response = await fetch(
-//       `http://localhost:8000/api/products?category=${selectedCategory.value}&subcategory=${selectedSubCategory.value}`
-//     );
-//     const data = await response.json();
-//     products.value = data;
-//   } catch (error) {
-//     console.error("Error fetching products:", error);
-//   }
-// };
+const { getImage } = useImage();
 
-const FilteredProducts = computed(() => {
-  if (!products || !Array.isArray(products)) {
-    return [];
+const categoryLabel = (product) => {
+  const brand = product.brand || "";
+  const cat = product.category?.name || "";
+  const parent = product.category?.parent?.name || "";
+  const catPart = parent && parent !== cat ? `${parent} / ${cat}` : cat;
+  return [brand, catPart].filter(Boolean).join(" • ");
+};
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number(price || 0));
+};
+
+const goToDetail = (product) => {
+  if (!product?.slug) return;
+  router.push(`/products/${product.slug}`);
+};
+
+const fetchProducts = async () => {
+  loading.value = true;
+  try {
+    const page = Number(route.query.page) || 1;
+    const res = await getProducts({
+      page,
+      per_page: 8,
+      category: selectedCategory.value || undefined,
+      sub: selectedSubCategory.value || undefined,
+    });
+    if (Array.isArray(res)) {
+      products.value = res;
+      pagination.value = { current_page: 1, last_page: 1, total: res.length };
+    } else {
+      products.value = res.data;
+      pagination.value = {
+        current_page: res.current_page,
+        last_page: res.last_page,
+        total: res.total,
+      };
+    }
+  } finally {
+    loading.value = false;
   }
+};
 
-  return products.filter((product) => {
-    const matchCategory =
-      selectedCategory.value === "" ||
-      product.category === selectedCategory.value;
-    const matchSubCategory =
-      selectedSubCategory.value === "" ||
-      product.subCategory === selectedSubCategory.value;
+const goToPage = (page) => {
+  if (page < 1 || page > pagination.value.last_page) return;
+  router.push({ query: { ...route.query, page } });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
-    return matchCategory && matchSubCategory;
+const onFilterChange = () => {
+  router.push({
+    query: {
+      page: 1,
+      category: selectedCategory.value || undefined,
+      sub: selectedSubCategory.value || undefined,
+    },
   });
-});
-
-watch([selectedCategory, selectedSubCategory], () => {
-  currentSlide.value = 0;
-});
-
-const totalSlides = computed(() =>
-  Math.ceil(FilteredProducts.value.length / productsPerPage.value),
-);
-
-const visibleProducts = computed(() => {
-  const start = currentSlide.value * productsPerPage.value;
-  return FilteredProducts.value.slice(start, start + productsPerPage.value);
-});
+};
 
 const visiblePages = computed(() => {
-  const pages = [];
-  if (totalSlides.value <= 4) {
-    for (let i = 1; i <= totalSlides.value; i++) pages.push(i);
-  } else {
-    if (currentSlide.value <= 2) {
-      pages.push(1, 2, 3, "...", totalSlides.value);
-    } else if (currentSlide.value >= totalSlides.value - 1) {
-      pages.push(
-        1,
-        "...",
-        totalSlides.value - 2,
-        totalSlides.value - 1,
-        totalSlides.value,
-      );
-    } else {
-      pages.push(
-        1,
-        "...",
-        currentSlide.value,
-        currentSlide.value + 1,
-        "...",
-        totalSlides.value,
-      );
-    }
-  }
-  return pages;
+  const total = pagination.value.last_page,
+    cur = pagination.value.current_page;
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  if (cur <= 3) return [1, 2, 3, "...", total];
+  if (cur >= total - 2) return [1, "...", total - 2, total - 1, total];
+  return [1, "...", cur, "...", total];
 });
 
-const nextSlide = () => {
-  currentSlide.value =
-    currentSlide.value === totalSlides.value - 1 ? 0 : currentSlide.value + 1;
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-};
-
-const prevSlide = () => {
-  currentSlide.value =
-    currentSlide.value === 0 ? totalSlides.value - 1 : currentSlide.value - 1;
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-};
-
-const handleResize = () => {
-  if (window.innerWidth < 640) {
-    productsPerPage.value = 4;
-    currentSlide.value = 0;
-  } else if (window.innerWidth < 768) {
-    productsPerPage.value = 4;
-    currentSlide.value = 0;
-  } else if (window.innerWidth < 1024) {
-    productsPerPage.value = 6;
-    currentSlide.value = 0;
-  } else {
-    productsPerPage.value = 8;
-    currentSlide.value = 0;
-  }
-};
-
-onMounted(() => {
-  handleResize();
-  window.addEventListener("resize", handleResize);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", handleResize);
-});
+watch(() => route.query, fetchProducts, { deep: true });
+onMounted(fetchProducts);
 </script>

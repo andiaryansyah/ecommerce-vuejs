@@ -1,21 +1,12 @@
 <template>
   <div>
-    <Navbar
-      :isLoggedIn="!!auth.token"
-      :user="auth.user"
-      :cartCount="cartItems.length"
-      :wishlistCount="wishlistStore.count"
-      @wishlist="handleWishlist"
-      @cart="showCartDrawer = true"
-      @logout="handleLogout"
-    />
     <Hero />
-    <Products :products="featuredProducts" @add-to-cart="handleAddToCart" />
+    <Products :products="featuredProducts" :loading="isLoadingFeatured" />
     <Categories />
     <Offers />
     <About />
     <Contact />
-    <Footer />
+    <!-- <Footer /> -->
   </div>
   <Cart
     :cartItems="cartItems"
@@ -25,8 +16,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
+import { ref, onMounted, watch, nextTick } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useWishlistStore } from "@/stores/wishlist.js";
 import { cartByUser } from "@/api/cart.js";
@@ -38,17 +29,18 @@ import Categories from "@/components/landingpage/Categories.vue";
 import Offers from "@/components/landingpage/Offers.vue";
 import About from "@/components/landingpage/About.vue";
 import Contact from "@/components/landingpage/Contact.vue";
-import Footer from "@/components/landingpage/Footer.vue";
 import Cart from "@/components/shared/Cart.vue";
-import Navbar from "@/components/shared/Navbar.vue";
 
 const router = useRouter();
+const route = useRoute();
+
 const auth = useAuthStore();
 const wishlistStore = useWishlistStore();
 
 const cartItems = ref([]);
 const showCartDrawer = ref(false);
 const featuredProducts = ref([]);
+const isLoadingFeatured = ref(true);
 
 const fetchCart = async () => {
   if (!auth.token) {
@@ -64,6 +56,7 @@ const fetchCart = async () => {
 };
 
 const fetchFeaturedProducts = async () => {
+  isLoadingFeatured.value = true;
   try {
     const res = await getProducts();
     const raw = Array.isArray(res) ? res : res.data || [];
@@ -75,28 +68,35 @@ const fetchFeaturedProducts = async () => {
     }));
   } catch (e) {
     console.error(e);
+  } finally {
+    isLoadingFeatured.value = false;
   }
 };
 
-const handleWishlist = () => {
-  if (!auth.token) return router.push("/login");
-  router.push("/user/shopping/wishlist");
-};
-const handleAddToCart = async (product) => {
-  if (!auth.token) return router.push("/login");
-  await cartByUser.add(product.id, 1);
-  await fetchCart();
-  showCartDrawer.value = true;
-};
-const handleLogout = async () => {
-  await auth.logout();
-  cartItems.value = [];
-  router.push("/login");
+const scrollToHash = async () => {
+  if (!route.hash) return;
+  await nextTick();
+  setTimeout(() => {
+    const id = route.hash.replace("#", "");
+    const el = document.getElementById(id);
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }, 150);
 };
 
 onMounted(() => {
   fetchCart();
   wishlistStore.fetch(true);
   fetchFeaturedProducts();
+  scrollToHash();
 });
+
+watch(
+  () => route.hash,
+  () => {
+    scrollToHash();
+  },
+);
 </script>

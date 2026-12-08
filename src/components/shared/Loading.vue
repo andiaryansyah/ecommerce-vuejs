@@ -20,6 +20,6 @@
 <script setup>
 defineProps({
   color: { type: String, default: "text-white" },
-  size: { type: String, default: "size-9" }, // pakai tailwind size-4, size-6, size-9 dll
+  size: { type: String, default: "size-9" },
 });
 </script>

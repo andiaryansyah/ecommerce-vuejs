@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen flex bg-background">
-    <!-- KIRI -->
+    <!-- LEFT -->
     <div
       class="hidden lg:flex w-1/2 flex-col justify-center p-12 xl:p-16 text-white relative"
       style="background: var(--color-primary-gradient)"
@@ -82,7 +82,7 @@
       </div>
     </div>
 
-    <!-- KANAN - SEKARANG SIMETRIS -->
+    <!-- RIGHT -->
     <div
       class="w-full lg:w-1/2 flex flex-col justify-center p-6 lg:p-12 xl:p-16 bg-surface lg:bg-background"
     >
@@ -134,7 +134,6 @@
             />
           </div>
 
-          <!-- GRID SIMETRIS -->
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-2">
               <div class="flex justify-between items-center h-3.5">

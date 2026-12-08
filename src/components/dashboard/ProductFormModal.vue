@@ -264,7 +264,6 @@ const form = ref({
   variants: [{ size: "40", stock: 5 }],
 });
 
-// INI TIDAK FETCH LAGI, PAKAI PROPS
 const parentCategories = computed(() =>
   props.categories.filter((c) => !c.parent_id),
 );
@@ -293,7 +292,6 @@ const removeImage = (index) => {
   imageFiles.value.splice(index, 1);
 };
 
-// watch edit tetap sama
 watch(
   () => props.product,
   (p) => {

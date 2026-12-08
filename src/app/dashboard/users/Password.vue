@@ -60,9 +60,9 @@
 
 <script setup>
 import { reactive, ref } from "vue";
-import { changePassword } from "../../../api/users"; // sesuai file api kamu
+import { changePassword } from "../../../api/users";
 
-// Config field - kalau mau tambah field tinggal tambah di sini
+// Config field
 const fields = [
   {
     key: "current_password",

@@ -28,10 +28,23 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      const url = error.config?.url || "";
+      const currentPath = window.location.pathname;
+
+      const isAuthApi = url.includes("/login") || url.includes("/register");
+      if (isAuthApi) {
+        return Promise.reject(error);
+      }
+
       localStorage.removeItem("token");
-      // jangan pakai window.location biar gak full reload
-      // nanti pakai router.push('/login') di store
-      if (window.location.pathname !== "/login") {
+      localStorage.removeItem("user");
+
+      const isProtectedPage =
+        currentPath.startsWith("/admin") ||
+        currentPath.startsWith("/user") ||
+        currentPath.startsWith("/checkout");
+
+      if (isProtectedPage && currentPath !== "/login") {
         window.location.href = "/login";
       }
     }

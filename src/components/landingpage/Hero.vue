@@ -17,12 +17,12 @@
         </p>
         <div class="flex justify-center lg:justify-start gap-4">
           <a
-            href="/products"
+            href="/products-list"
             class="px-6 py-3 bg-primary text-white text-sm font-semibold rounded-lg shadow hover:bg-primary-hover transition"
             >Shop Now</a
           >
           <a
-            href="/offers"
+            href="#offers"
             class="px-6 py-3 text-white text-sm font-semibold rounded-lg bg-secondary hover:bg-secondary-hover transition"
             >View Offers</a
           >

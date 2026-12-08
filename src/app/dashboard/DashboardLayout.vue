@@ -18,7 +18,7 @@
       ]"
     >
       <div
-        class="h-16 flex items-center px-4 shrink-0 border-b border-white/10"
+        class="h-17 flex items-center px-4 shrink-0 border-b border-white/10"
       >
         <RouterLink
           to="/admin"

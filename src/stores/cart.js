@@ -130,14 +130,12 @@ export const useCartStore = defineStore("cart", {
 
       if (dupIdx !== -1) {
         const dupId = this.items[dupIdx].id;
-        // --- FIX STOCK LIMIT START ---
         const maxStock = this.getStockForItem({
           product: this.items[dupIdx].product,
           size: newSizeStr,
         });
         let mergeQty = (this.items[dupIdx].quantity || 0) + (oldQty || 1);
         if (mergeQty > maxStock) mergeQty = maxStock;
-        // --- FIX STOCK LIMIT END ---
 
         this.items[dupIdx].quantity = mergeQty;
         this.items.splice(idx, 1);
@@ -357,14 +355,12 @@ export const useCartStore = defineStore("cart", {
 
       if (dupIdx !== -1) {
         const dupId = this.items[dupIdx].id;
-        // --- FIX STOCK LIMIT START ---
         const maxStock = this.getStockForItem({
           product: this.items[dupIdx].product,
           size: sizeStr,
         });
         let mergeQty = (this.items[dupIdx].quantity || 0) + tempQty;
         if (mergeQty > maxStock) mergeQty = maxStock;
-        // --- FIX STOCK LIMIT END ---
 
         this.items[dupIdx].quantity = mergeQty;
         this.items.splice(idx, 1);

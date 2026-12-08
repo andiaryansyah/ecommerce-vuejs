@@ -90,7 +90,6 @@ const filteredProducts = computed(() => {
   return result;
 });
 
-// INI 2 FUNGSI YANG KAMU TANYA - TARUH DISINI, SEJAJAR SAMA openAdd
 const onSearch = (val) => {
   searchQuery.value = val;
 };

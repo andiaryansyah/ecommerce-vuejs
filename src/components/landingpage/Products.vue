@@ -1,221 +1,203 @@
 <template>
-  <section id="products" class="py-16 bg-[#FFFEF7]">
-    <div class="container mx-auto px-4">
-      <div class="flex justify-between items-center mb-8">
-        <div class="flex items-center gap-3">
-          <h2 class="text-2xl font-bold">Featured Products</h2>
-          <router-link
+  <section id="featured" class="py-14 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header -->
+      <div class="flex items-end justify-between mb-6 md:mb-8">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-bold text-black tracking-tight">
+            Featured Products
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">Pilihan terbaik minggu ini</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <RouterLink
             to="/products-list"
-            class="text-[#C5A880] hover:underline text-sm"
-            >View All →</router-link
+            class="hidden sm:inline-flex text-sm font-semibold text-black hover:text-gray-600 underline underline-offset-4 mr-2"
           >
-        </div>
-        <div class="flex gap-2">
+            View All
+          </RouterLink>
           <button
-            @click="prevSlide"
-            class="p-2 rounded-full bg-white shadow-md hover:bg-secondary-hover"
+            @click="scrollPrev"
+            class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition disabled:opacity-30"
+            :disabled="!canScrollLeft"
+            aria-label="Previous"
           >
-            <Icon icon="line-md:arrow-small-left" width="24" />
+            ←
           </button>
           <button
-            @click="nextSlide"
-            class="p-2 rounded-full bg-white shadow-md hover:bg-secondary-hover"
+            @click="scrollNext"
+            class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition disabled:opacity-30"
+            :disabled="!canScrollRight"
+            aria-label="Next"
           >
-            <Icon icon="line-md:arrow-small-right" width="24" />
+            →
           </button>
         </div>
       </div>
 
+      <!-- Carousel -->
       <div
-        v-if="visibleProducts.length === 0"
-        class="grid grid-cols-2 md:grid-cols-4 gap-5"
+        ref="scrollRef"
+        @scroll="checkScroll"
+        class="flex gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none [&::-webkit-scrollbar]:hidden"
       >
-        <div
-          v-for="n in 4"
-          :key="n"
-          class="bg-white rounded-lg overflow-hidden shadow-sm animate-pulse"
-        >
-          <div class="aspect-square bg-gray-200"></div>
-          <div class="p-3 space-y-2">
-            <div class="h-3 bg-gray-200 rounded w-1/2"></div>
-            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+        <!-- SKELETON: tampil pas loading = true -->
+        <template v-if="loading">
+          <div
+            v-for="i in 4"
+            :key="'skeleton-' + i"
+            class="shrink-0 w-60 sm:w-70 md:w-75 snap-start animate-pulse"
+            aria-hidden="true"
+          >
+            <div class="aspect-4/5 bg-gray-200 rounded-xl"></div>
+            <div class="pt-3 space-y-2">
+              <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+              <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+              <div class="h-3 bg-gray-200 rounded w-1/4"></div>
+              <div class="h-4 bg-gray-200 rounded w-1/3 mt-1"></div>
+            </div>
           </div>
-        </div>
+        </template>
+
+        <template v-else>
+          <article
+            v-for="product in products"
+            :key="product.id"
+            @click="goToDetail(product)"
+            class="group shrink-0 w-60 sm:w-70 md:w-75 snap-start cursor-pointer"
+          >
+            <div
+              class="relative aspect-4/5 bg-[#f5f5f5] rounded-xl overflow-hidden"
+            >
+              <img
+                :src="getImage(product.image_url)"
+                :alt="product.name"
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                @error="$event.target.src = '/placeholder.png'"
+              />
+              <span
+                v-if="Number(product.discount_percent) > 0"
+                class="absolute top-3 left-3 bg-red-600 text-white text-[12px] font-bold px-2.5 py-1 rounded-full"
+              >
+                -{{ product.discount_percent }}%
+              </span>
+            </div>
+
+            <div class="pt-3 space-y-1">
+              <h3
+                class="font-semibold text-[15px] md:text-base text-black leading-tight line-clamp-1 group-hover:underline"
+              >
+                {{ product.name }}
+              </h3>
+
+              <p class="text-[13px] text-gray-500 capitalize line-clamp-1">
+                {{ categoryLabel(product) }}
+              </p>
+
+              <div
+                v-if="Number(product.rating) > 0"
+                class="flex items-center gap-1"
+              >
+                <span class="text-yellow-400 text-sm leading-none">★</span>
+                <span class="text-[13px] text-gray-600">
+                  {{ Number(product.rating).toFixed(1) }}
+                </span>
+              </div>
+              <div v-else class="h-4.5"></div>
+
+              <p class="text-[15px] md:text-base font-bold text-black pt-0.5">
+                {{ formatPrice(product.price) }}
+                <span
+                  v-if="
+                    Number(product.discount_percent) > 0 &&
+                    product.original_price
+                  "
+                  class="text-[13px] font-normal text-gray-400 line-through ml-1.5"
+                >
+                  {{ formatPrice(product.original_price) }}
+                </span>
+              </p>
+            </div>
+          </article>
+
+          <div
+            v-if="!products?.length"
+            class="w-full text-center text-gray-400 py-10 text-sm"
+          >
+            Belum ada produk featured.
+          </div>
+        </template>
       </div>
 
-      <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-5">
-        <div
-          v-for="product in visibleProducts"
-          :key="product.id"
-          class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition group"
+      <div class="sm:hidden mt-4 text-center">
+        <RouterLink
+          to="/products-list"
+          class="text-sm font-semibold underline underline-offset-4"
         >
-          <div class="relative aspect-square bg-gray-100 overflow-hidden">
-            <img
-              :src="getImage(product.image_url)"
-              :alt="product.name"
-              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-            />
-            <button
-              @click.stop="handleWishlist(product)"
-              class="absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-100 shadow-sm border active:scale-75"
-              :class="
-                isWishedLocal(product.id)
-                  ? 'bg-[#EF4444] border-[#EF4444] text-white'
-                  : 'bg-white border-gray-100 text-gray-600'
-              "
-            >
-              <Icon
-                :icon="
-                  isWishedLocal(product.id) ? 'mdi:heart' : 'mdi:heart-outline'
-                "
-                width="18"
-                height="18"
-              />
-            </button>
-          </div>
-          <div class="p-3">
-            <div class="flex items-center gap-1 text-xs text-gray-400 mb-1">
-              <div class="flex text-yellow-400">
-                <Icon
-                  v-for="i in 5"
-                  :key="i"
-                  icon="mdi:star"
-                  :class="
-                    i <= Math.round(product.rating || 0) ? '' : 'text-gray-300'
-                  "
-                  width="12"
-                />
-              </div>
-              <span>({{ product.rating || 0 }})</span>
-            </div>
-            <h3 class="font-semibold text-sm truncate">{{ product.name }}</h3>
-            <div class="flex justify-between items-center mt-2">
-              <p class="text-[#C5A880] font-bold text-sm">
-                Rp {{ Number(product.price).toLocaleString("id-ID") }}
-              </p>
-              <button
-                @click.stop="handleAddCart(product)"
-                class="h-7 px-3 rounded-full text-[11px] font-medium flex items-center justify-center gap-1 transition-all active:scale-95"
-                :class="
-                  isInCart(product.id)
-                    ? 'bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7]'
-                    : 'bg-[#0F172A] text-white hover:bg-black'
-                "
-              >
-                <Icon
-                  :icon="isInCart(product.id) ? 'mdi:check' : 'mdi:cart'"
-                  width="14"
-                />
-                {{ isInCart(product.id) ? "Di Keranjang" : "Add" }}
-              </button>
-            </div>
-          </div>
-        </div>
+          View All Products
+        </RouterLink>
       </div>
     </div>
-    <nav
-      class="flex justify-center mt-6 space-x-2"
-      aria-label="Carousel pagination"
-    >
-      <button
-        v-for="index in totalSlides"
-        :key="index"
-        @click="currentSlide = index - 1"
-        :class="[
-          'w-3 h-3 rounded-full',
-          currentSlide === index - 1 ? 'bg-secondary' : 'bg-gray-400',
-        ]"
-      />
-    </nav>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
-import { Icon } from "@iconify/vue";
-import { useWishlistStore } from "@/stores/wishlist.js";
-import { useCartStore } from "@/stores/cart.js";
+import { ref, onMounted, nextTick } from "vue";
+import { useRouter } from "vue-router";
 import { useImage } from "@/composables/useImage.js";
 
-const props = defineProps({ products: { type: Array, default: () => [] } });
-const wishlistStore = useWishlistStore();
-const cartStore = useCartStore();
+const props = defineProps({
+  products: { type: Array, default: () => [] },
+  loading: { type: Boolean, default: false },
+});
+
+const router = useRouter();
 const { getImage } = useImage();
+const scrollRef = ref(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
 
-const currentSlide = ref(0);
-const productsPerPage = ref(4);
-
-const localWished = ref(new Set());
-watch(
-  () => wishlistStore.items,
-  (items) => {
-    const s = new Set();
-    items.forEach((w) => s.add(Number(w.product_id)));
-    localWished.value = s;
-  },
-  { immediate: true, deep: true },
-);
-const isWishedLocal = (id) => localWished.value.has(Number(id));
-const handleWishlist = (product) => {
-  const pid = Number(product.id);
-  if (localWished.value.has(pid)) localWished.value.delete(pid);
-  else localWished.value.add(pid);
-  localWished.value = new Set(localWished.value);
-  wishlistStore.toggle(product);
+const goToDetail = (product) => {
+  if (!product?.slug) return;
+  router.push(`/products/${product.slug}`);
 };
 
-const localCart = ref(new Set());
-watch(
-  () => cartStore.items,
-  (items) => {
-    const s = new Set();
-    items.forEach((c) => s.add(Number(c.product_id)));
-    localCart.value = s;
-  },
-  { immediate: true, deep: true },
-);
-
-const isInCart = (id) => localCart.value.has(Number(id));
-
-const handleAddCart = async (product) => {
-  try {
-    localCart.value.add(Number(product.id));
-    localCart.value = new Set(localCart.value);
-    await cartStore.add(product, null);
-  } catch (e) {
-    localCart.value.delete(Number(product.id));
-    localCart.value = new Set(localCart.value);
-    console.error(e);
-  }
+const categoryLabel = (product) => {
+  const brand = product.brand || "";
+  const cat = product.category?.name || "";
+  const parent = product.category?.parent?.name || "";
+  const catPart = parent && parent !== cat ? `${parent} / ${cat}` : cat;
+  return [brand, catPart].filter(Boolean).join(" • ");
 };
 
-const limitedProducts = computed(() => props.products.slice(0, 8));
-const totalSlides = computed(() =>
-  Math.ceil(limitedProducts.value.length / productsPerPage.value),
-);
-const visibleProducts = computed(() => {
-  const start = currentSlide.value * productsPerPage.value;
-  return limitedProducts.value.slice(start, start + productsPerPage.value);
-});
-const nextSlide = () => {
-  currentSlide.value =
-    currentSlide.value === totalSlides.value - 1 ? 0 : currentSlide.value + 1;
+const formatPrice = (price) => {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number(price || 0));
 };
-const prevSlide = () => {
-  currentSlide.value =
-    currentSlide.value === 0 ? totalSlides.value - 1 : currentSlide.value - 1;
+
+const checkScroll = () => {
+  const el = scrollRef.value;
+  if (!el) return;
+  canScrollLeft.value = el.scrollLeft > 10;
+  canScrollRight.value = el.scrollLeft < el.scrollWidth - el.clientWidth - 10;
 };
-const handleResize = () => {
-  if (window.innerWidth < 640) productsPerPage.value = 1;
-  else if (window.innerWidth < 768) productsPerPage.value = 2;
-  else if (window.innerWidth < 1024) productsPerPage.value = 3;
-  else productsPerPage.value = 4;
+
+const scrollByCard = (dir) => {
+  const el = scrollRef.value;
+  if (!el) return;
+  const card = el.querySelector("article");
+  const w = card ? card.offsetWidth + 20 : 300;
+  el.scrollBy({ left: dir * w, behavior: "smooth" });
 };
+const scrollPrev = () => scrollByCard(-1);
+const scrollNext = () => scrollByCard(1);
+
 onMounted(() => {
-  handleResize();
-  window.addEventListener("resize", handleResize);
-});
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", handleResize);
+  nextTick(checkScroll);
 });
 </script>

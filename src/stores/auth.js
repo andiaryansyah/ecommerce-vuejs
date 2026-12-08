@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { loginApi, registerApi, fetchMeApi, logoutApi } from "../api/auth";
 import router from "@/router";
 
@@ -7,6 +7,8 @@ export const useAuthStore = defineStore("auth", () => {
   const user = ref(JSON.parse(localStorage.getItem("user") || "null"));
   const token = ref(localStorage.getItem("token") || null);
   const loading = ref(false);
+
+  const isAuthenticated = computed(() => !!token.value && !!user.value);
 
   const setAuth = (data) => {
     const newToken = data.token || data.access_token;
@@ -65,5 +67,15 @@ export const useAuthStore = defineStore("auth", () => {
     router.push("/login");
   };
 
-  return { user, token, loading, login, register, fetchUser, logout, setAuth };
+  return {
+    user,
+    token,
+    loading,
+    isAuthenticated,
+    login,
+    register,
+    fetchUser,
+    logout,
+    setAuth,
+  };
 });

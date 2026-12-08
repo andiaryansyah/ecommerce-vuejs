@@ -1,6 +1,6 @@
 <template>
   <div class="px-2 md:p-6">
-    <!-- Header - UI TETAP -->
+    <!-- Header -->
     <div
       class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6"
     >
@@ -19,7 +19,7 @@
       </button>
     </div>
 
-    <!-- Search - UI TETAP -->
+    <!-- Search -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
       <div class="relative max-w-md">
         <input
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <!-- Loading - UI TETAP -->
+    <!-- Loading -->
     <div
       v-if="loading"
       class="bg-white rounded-xl shadow-sm border border-gray-100 p-20 flex justify-center"
@@ -58,7 +58,7 @@
       v-else
       class="bg-white p-2 md:p-6 rounded-xl shadow-sm border border-gray-100"
     >
-      <!-- Table - UI TETAP + dropdown -->
+      <!-- Table -->
       <div
         class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
       >

@@ -12,7 +12,6 @@
       />
     </div>
 
-    <!-- Modal Add / Edit - tetap di parent -->
     <CategoryModal
       :is-open="showModal"
       :is-edit="isEdit"
@@ -66,7 +65,7 @@ const isEdit = ref(false);
 const editId = ref(null);
 const form = ref({ name: "", parent_id: null });
 
-// SEARCH STATE - DARI CHILD
+// SEARCH STATE FROM CHILD
 const searchQuery = ref("");
 const onSearch = (val) => {
   searchQuery.value = val;
@@ -86,7 +85,6 @@ const filteredCategories = computed(() => {
       else matchingParentIds.add(c.parent_id);
     }
   });
-  // kembalikan parent yang match + semua sub nya
   return dataCategories.value.filter((c) => {
     if (!c.parent_id)
       return matchingParentIds.has(c.id) || c.name.toLowerCase().includes(q);

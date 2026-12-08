@@ -104,7 +104,6 @@ const auth = useAuthStore();
 
 const openDropdown = ref(null);
 
-// ambil role dari auth store kamu, fallback localStorage
 const currentRole = computed(() => {
   return (
     auth.user?.role ||

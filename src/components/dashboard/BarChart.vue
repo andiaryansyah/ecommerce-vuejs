@@ -54,7 +54,6 @@ const monthlyData = computed(() => {
   const now = new Date();
   paid.forEach((o) => {
     const d = new Date(o.created_at);
-    // ambil 11 bulan terakhir biar chart gak kosong
     const diff =
       (now.getFullYear() - d.getFullYear()) * 12 +
       (now.getMonth() - d.getMonth());

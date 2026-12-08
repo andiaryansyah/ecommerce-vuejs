@@ -2,11 +2,12 @@ import api from "./axios";
 
 // ------------------------- PRODUCT API ----------------------------
 
-export const getProducts = async () => {
+export const getProducts = async (params = {}) => {
   const res = await api.get("/products", {
+    params, // { page, per_page, category, sub, search }
     headers: { "ngrok-skip-browser-warning": "true" },
   });
-  return res.data;
+  return res.data; // { data, current_page, last_page, total }
 };
 export const getProductById = (id) =>
   api.get(`/products/${id}`).then((res) => res.data);

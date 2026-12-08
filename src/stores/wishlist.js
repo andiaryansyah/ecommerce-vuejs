@@ -33,6 +33,11 @@ export const useWishlistStore = defineStore("wishlist", () => {
     }
   };
 
+  const refetchAfterError = () => {
+    blockFetchUntil = 0;
+    fetch(true);
+  };
+
   const toggle = (product) => {
     const productId = Number(product.id);
 
@@ -50,7 +55,7 @@ export const useWishlistStore = defineStore("wishlist", () => {
         await wishlistByUser.toggle(productId);
         hasFetched.value = true;
       } catch (e) {
-        fetch(true);
+        refetchAfterError();
       } finally {
         timers.delete(productId);
       }
@@ -69,7 +74,7 @@ export const useWishlistStore = defineStore("wishlist", () => {
       await wishlistByUser.toggle(productId);
       hasFetched.value = true;
     } catch (e) {
-      fetch(true);
+      refetchAfterError();
     }
   };
 

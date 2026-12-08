@@ -8,9 +8,24 @@ const DashboardLayout = () => import("../app/dashboard/DashboardLayout.vue");
 
 const routes = [
   // Public
-  { path: "/", name: "LandingPage", component: LandingPage },
-  { path: "/products-list", name: "ProductList", component: ProductList },
-  { path: "/products/:slug", name: "DetailProduct", component: DetailProduct },
+  {
+    path: "/",
+    name: "LandingPage",
+    component: LandingPage,
+    meta: { layout: "shop" },
+  },
+  {
+    path: "/products-list",
+    name: "ProductList",
+    component: ProductList,
+    meta: { layout: "shop" },
+  },
+  {
+    path: "/products/:slug",
+    name: "DetailProduct",
+    component: DetailProduct,
+    meta: { layout: "shop" },
+  },
 
   // Auth pages
   {
@@ -123,6 +138,16 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition;
+    }
+    if (to.hash) {
+      return false;
+    }
+
+    return { top: 0, left: 0, behavior: "instant" };
+  },
 });
 
 // GUARD

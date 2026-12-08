@@ -90,7 +90,7 @@
             class="flex gap-4 py-4 border-b border-dashed last:border-0"
           >
             <img
-              :src="item.product.image_url"
+              :src="getImage(item.product.image_url)"
               class="w-18 h-18 rounded-[14px] object-cover bg-gray-50"
             />
             <div class="flex-1">
@@ -157,10 +157,13 @@ import { reactive, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useCartStore } from "@/stores/cart";
 import api from "@/api/axios";
+import { useImage } from "@/composables/useImage.js";
 
 const router = useRouter();
 const cartStore = useCartStore();
 const loading = ref(false);
+
+const { getImage } = useImage();
 
 const form = reactive({
   recipient_name: "",

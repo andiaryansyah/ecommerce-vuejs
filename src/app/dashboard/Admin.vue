@@ -43,7 +43,6 @@ const recentOrders = ref([]);
 const isLoading = ref(true);
 
 function calcOrdersStats(all) {
-  /* fungsi kamu yang lama, biarkan sama */
   const paidOrders = all.filter((o) => o.status === "paid");
   const totalRevenue = paidOrders.reduce(
     (sum, o) => sum + Number(o.total_price),
@@ -128,7 +127,6 @@ function calcUsersStats(all) {
   return { totalUsers, thisMonthNew: thisMonthUsers.length, usersChange };
 }
 
-// INI YANG KAMU MAU: jadi computed, default 0 pas masih loading
 const cardDatas = computed(() => {
   const {
     totalRevenue,

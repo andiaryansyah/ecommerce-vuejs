@@ -1,6 +1,5 @@
 <template>
   <div class="min-h-screen flex bg-background">
-    <!-- Kiri - Branding pakai primary-gradient kamu -->
     <div
       class="hidden lg:flex w-1/2 flex-col justify-center p-12 xl:p-16 text-white relative"
       style="background: var(--color-primary-gradient)"
@@ -41,7 +40,6 @@
       </div>
     </div>
 
-    <!-- Kanan - Form pakai surface kamu -->
     <div class="w-full lg:w-1/2 flex items-center justify-center p-6">
       <div
         class="w-full max-w-100 bg-surface lg:bg-transparent p-8 lg:p-0 rounded-3xl lg:rounded-none border border-paleSilver lg:border-0"
